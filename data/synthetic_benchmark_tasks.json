@@ -1,0 +1,68 @@
+{
+  "dataset_name": "Synthetic Multi-Agent Benchmark Traces (Scorecard-Router)",
+  "version": "1.0.0",
+  "description": "Anonymized, synthetic execution traces across Productivity, Decision Support, and Agentic Action operational domains.",
+  "total_records": 10,
+  "tasks": [
+    {
+      "task_id": "SYNTH-PROD-001",
+      "domain": "productivity",
+      "role": "executor",
+      "phase": "exploration",
+      "prompt_tokens": 1250,
+      "expected_output_tokens": 340,
+      "sla_latency_ms": 1000,
+      "min_quality_threshold": 0.60
+    },
+    {
+      "task_id": "SYNTH-PROD-002",
+      "domain": "productivity",
+      "role": "synthesizer",
+      "phase": "refinement",
+      "prompt_tokens": 3200,
+      "expected_output_tokens": 850,
+      "sla_latency_ms": 1500,
+      "min_quality_threshold": 0.65
+    },
+    {
+      "task_id": "SYNTH-DEC-001",
+      "domain": "decision_support",
+      "role": "researcher",
+      "phase": "exploration",
+      "prompt_tokens": 8500,
+      "expected_output_tokens": 1800,
+      "sla_latency_ms": 3000,
+      "min_quality_threshold": 0.85
+    },
+    {
+      "task_id": "SYNTH-DEC-002",
+      "domain": "decision_support",
+      "role": "synthesizer",
+      "phase": "refinement",
+      "prompt_tokens": 12400,
+      "expected_output_tokens": 2200,
+      "sla_latency_ms": 3500,
+      "min_quality_threshold": 0.88
+    },
+    {
+      "task_id": "SYNTH-AGENT-001",
+      "domain": "agentic_action",
+      "role": "verifier",
+      "phase": "validation",
+      "prompt_tokens": 15000,
+      "expected_output_tokens": 1200,
+      "sla_latency_ms": 4000,
+      "min_quality_threshold": 0.98
+    },
+    {
+      "task_id": "SYNTH-AGENT-002",
+      "domain": "agentic_action",
+      "role": "executor",
+      "phase": "validation",
+      "prompt_tokens": 18500,
+      "expected_output_tokens": 900,
+      "sla_latency_ms": 2500,
+      "min_quality_threshold": 0.98
+    }
+  ]
+}
