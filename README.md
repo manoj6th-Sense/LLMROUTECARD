@@ -157,14 +157,17 @@ pytest tests/
 
 ---
 
-## 📜 Academic Paper & PDF
+## 📜 Academic Paper & Preprints
 
-The full theoretical paper with mathematical proofs, game-theoretic derivations, and empirical benchmark evaluations is available in [`paper/Scorecard_Router_Paper.pdf`](paper/Scorecard_Router_Paper.pdf):
+The full theoretical paper with mathematical proofs, game-theoretic derivations, and empirical benchmark evaluations is available:
 - **Title**: *Scorecard-Driven Dynamic Model Routing in Multi-Agent Pipelines: A Bayesian Risk Analytics Framework for Cost-Aware LLM Orchestration*
 - **Author**: Manoj Nayak (`6th-Sense.in`)
+- **ORCID**: [0009-0008-5617-9755](https://orcid.org/0009-0008-5617-9755)
+- **SSRN Working Paper**: [papers.ssrn.com/sol3/papers.cfm?abstract_id=7345220](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7345220)
+- **Zenodo Preprint**: [doi.org/10.5281/zenodo.22080927](https://doi.org/10.5281/zenodo.22080927)
+- **PDF Download**: [Scorecard_Router_Paper.pdf](paper/Scorecard_Router_Paper.pdf) (14 pages, IEEE/arXiv layout)
 - **Email**: `manoj.nayak@6th-sense.in`
 - **LinkedIn**: [linkedin.com/in/manojnayak](https://www.linkedin.com/in/manojnayak/)
-- **PDF Download**: [Scorecard_Router_Paper.pdf](paper/Scorecard_Router_Paper.pdf) (14 pages, IEEE/arXiv layout)
 
 ### Citation
 
@@ -172,9 +175,10 @@ The full theoretical paper with mathematical proofs, game-theoretic derivations,
 @article{nayak2026scorecard,
   title={Scorecard-Driven Dynamic Model Routing in Multi-Agent Pipelines: A Bayesian Risk Analytics Framework for Cost-Aware LLM Orchestration},
   author={Nayak, Manoj},
-  journal={arXiv preprint arXiv:2608.xxxxx},
+  journal={SSRN Electronic Journal},
   year={2026},
-  institution={6th-Sense.in}
+  doi={10.2139/ssrn.7345220},
+  note={Available at SSRN: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7345220}
 }
 ```
 
