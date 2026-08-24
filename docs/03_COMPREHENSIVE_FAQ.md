@@ -1,4 +1,4 @@
-# Comprehensive FAQ: Scorecard Router
+# Comprehensive FAQ: LLM-RouteCard
 
 > **Frequently Asked Questions** across business ROI, economic formulation, Bayesian statistics, multi-agent orchestration, enterprise compliance, and production deployment.
 
@@ -24,15 +24,15 @@ $$\text{CPSR}(m, x) = \frac{\mathbb{E}[\text{Total Token Cost}]}{P(\text{Success
 ### Q1.2: What is "Cost Inversion"?
 **Answer**: Cost Inversion occurs when a cheaper model ends up costing **more money overall** than an expensive frontier model. For example, a $\$0.20$ model that fails $3\times$ and consumes $10,000$ verbose retry tokens costs more than a single $\$3.00$ run from a frontier model that succeeds on the first attempt.
 
-### Q1.3: How does Scorecard Router compare to simple embedding-based routers like RouteLLM?
+### Q1.3: How does LLM-RouteCard compare to simple embedding-based routers like RouteLLM?
 **Answer**: Simple prompt routers (like RouteLLM or RouterBench) treat routing as a black-box binary classification problem (Cheap vs. Strong) based on prompt similarity. They cannot handle:
 1. Multi-agent role dynamics (Researcher vs. Verifier).
 2. Dynamic SLA latency constraints.
 3. Multi-criteria tradeoffs (Quality, Cost, Speed, Context Headroom).
 4. Basel-style regulatory compliance and immutable audit logging.
 
-### Q1.4: How much money does Scorecard Router save in practice?
-**Answer**: In our 10,000-run empirical evaluation across multi-agent pipelines, Scorecard Router achieved **$73.8\%$ cost reduction** compared to an Always-Frontier baseline while maintaining **$97.9\%$ task sufficiency** (within $0.5\%$ of frontier quality).
+### Q1.4: How much money does LLM-RouteCard save in practice?
+**Answer**: In our 10,000-run empirical evaluation across multi-agent pipelines, LLM-RouteCard achieved **$73.8\%$ cost reduction** compared to an Always-Frontier baseline while maintaining **$97.9\%$ task sufficiency** (within $0.5\%$ of frontier quality).
 
 ---
 

@@ -1,4 +1,4 @@
-# The Plain English Guide: How to Use Scorecard Router
+# The Plain English Guide: How to Use LLM-RouteCard
 
 > **Welcome!** If you've ever felt that routing LLMs is either too complicated, too expensive, or full of unpredictable AI surprises, this guide is for you. No PhD required.
 
@@ -35,11 +35,11 @@ Think of your LLM pool as three employees on your project team:
 | 💼 **Sam the Workhorse** (General 32B/70B) | Qwen-2.5-32B, Llama-3.3-70B | $\$1.00 - $\$3.00$ | Standard coding, summaries, drafting, routine tasks. |
 | ⚡ **Billy the Speed-Runner** (Lightweight SLM) | Llama-3.2-3B, Nova-Micro | $\$0.05 - $\$0.30$ | Metadata extraction, keyword tagging, simple filtering. |
 
-**Scorecard Router** is the smart project manager that looks at every incoming task and dynamically picks the right worker.
+**LLM-RouteCard** is the smart project manager that looks at every incoming task and dynamically picks the right worker.
 
 ---
 
-## 🎛️ 3. How the Scorecard Works (The Sound Equalizer)
+## 🎛️ 3. How LLM-RouteCard Works (The Sound Equalizer)
 
 Just like a music equalizer adjusts Bass, Mid, and Treble for jazz vs. rock, the Scorecard automatically adjusts **Quality**, **Cost**, and **Speed** sliders:
 

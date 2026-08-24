@@ -1,4 +1,4 @@
-# Expert Architectural Specification: Scorecard Router Engine
+# Expert Architectural Specification: LLM-RouteCard Engine
 
 **Author**: Manoj Nayak (`6th-Sense.in`)  
 **Version**: 2.1.0 (Production / Basel-Compliant Architecture)  
@@ -8,7 +8,7 @@
 
 ## 1. Executive Systems Topology
 
-Scorecard Router is an auditable, multi-criteria decision-making (MCDM) and Bayesian routing engine designed for non-stationary, multi-agent AI topologies.
+LLM-RouteCard is an auditable, multi-criteria decision-making (MCDM) and Bayesian routing engine designed for non-stationary, multi-agent AI topologies.
 
 ```
                               [ Incoming Task Context x in X ]

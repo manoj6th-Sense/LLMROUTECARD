@@ -1,11 +1,11 @@
-# Scorecard Router (`scorecard-router`)
+# LLM-RouteCard (`llm-routecard`)
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Python: 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
 [![arXiv](https://img.shields.io/badge/arXiv-2608.xxxxx-b31b1b.svg)](https://arxiv.org)
 [![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
-> **A multi-criteria, interpretable, and auditable Bayesian framework for dynamic LLM model routing in multi-agent pipelines.**
+> **A Bayesian Multi-Agent Model Routing & Risk Governance Framework for Cost-Aware LLM Orchestration.**
 
 ---
 
@@ -20,13 +20,13 @@ $$\text{CPSR}(m, x) = \frac{\mathbb{E}[C(m, x)]}{P(\text{Success} \mid x)}$$
 | **AlwaysStrong** (Frontier Only) | $98.4\%$ | $\$18.42$ | Baseline ($0\%$) | Heavy expenditure |
 | **AlwaysCheap** (Commodity Only) | $41.2\%$ | $\$26.80$ | **$-45.5\%$ (Cost Inversion)** | Frequent retries inflate cost |
 | **AHP-SAW Baseline** | $89.6\%$ | $\$8.15$ | $+55.7\%$ | Linear unweighted |
-| **Scorecard Router (Ours)** | **$97.9\%$** | **$\$4.82$** | **$+73.8\%$** | **Bayesian LDP + Hard Overrides** |
+| **LLM-RouteCard (Ours)** | **$97.9\%$** | **$\$4.82$** | **$+73.8\%$** | **Bayesian LDP + Hard Overrides** |
 
 ---
 
 ## 🏛️ Architecture: Dual-Regime Routing
 
-Scorecard Router bridges two decades of **banking credit-risk analytics** (Basel IRB and Low Default Portfolios / LDP) with multi-agent orchestration:
+LLM-RouteCard bridges two decades of **banking credit-risk analytics** (Basel IRB and Low Default Portfolios / LDP) with multi-agent orchestration:
 
 ```
 [ Incoming Task / Agent Step ]
@@ -72,8 +72,8 @@ N >= 30             N < 30
 ### 1. Installation
 
 ```bash
-git clone https://github.com/manojnayak/scorecard-router.git
-cd scorecard-router
+git clone https://github.com/manoj6th-Sense/LLMROUTECARD.git
+cd LLMROUTECARD
 pip install -e .
 ```
 

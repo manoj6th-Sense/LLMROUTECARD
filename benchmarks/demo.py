@@ -1,11 +1,11 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 """
-Scorecard Router - Interactive Demo
-====================================
+LLM-RouteCard - Interactive Demo
+================================
 Manoj Nayak, 6th-Sense.in
 
-Run this script to see the Scorecard Router in action across three operational domains:
+Run this script to see LLM-RouteCard in action across three operational domains:
   1. Agentic Action Domain (High-stakes validation)
   2. Productivity Domain (Code generation & drafting)
   3. Decision Support Domain (Research synthesis)
@@ -61,7 +61,7 @@ models = [
 ]
 
 print("=" * 70)
-print("SCORECARD ROUTER - INTERACTIVE DEMO (SYNTHETIC BENCHMARK)")
+print("LLM-ROUTECARD - INTERACTIVE DEMO (SYNTHETIC BENCHMARK)")
 print("=" * 70)
 print()
 print("Model Pool:")
