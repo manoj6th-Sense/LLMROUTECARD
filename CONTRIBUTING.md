@@ -14,8 +14,8 @@ We welcome contributions from the community, including:
 
 1. **Clone the repository**:
    ```bash
-   git clone https://github.com/manojnayak/scorecard-router.git
-   cd scorecard-router
+   git clone https://github.com/manoj6th-Sense/LLMROUTECARD.git
+   cd LLMROUTECARD
    ```
 
 2. **Create a virtual environment**:
