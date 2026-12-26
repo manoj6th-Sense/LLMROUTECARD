@@ -1,75 +1,29 @@
-# LLM-RouteCard (`llm-routecard`)
+# LLM-RouteCard
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python: 3.10+](https://img.shields.io/badge/python-3.10+-blue.svg)](https://www.python.org/downloads/)
-[![arXiv](https://img.shields.io/badge/arXiv-2608.xxxxx-b31b1b.svg)](https://arxiv.org)
-[![Code style: black](https://img.shields.io/badge/code%20style-black-000000.svg)](https://github.com/psf/black)
 
-> **A Bayesian Multi-Agent Model Routing & Risk Governance Framework for Cost-Aware LLM Orchestration.**
+**Explainable model routing for multi-agent LLM systems, using ideas from bank credit-risk scorecards.**
 
----
+LLM-RouteCard picks a model for each step of an agent pipeline and records why it was picked. It scores every candidate on quality, cost and latency, with weights that depend on the agent's role, the task phase and the operational domain.
 
-## 💡 The Economic Core: Why Static List Price Fails
+It is written for teams, especially in banking, insurance and other regulated sectors, who have to explain a routing decision as well as make one.
 
-Recent empirical evaluations (e.g., Elliott Short's DeepSWE study on SWE-bench) demonstrate that **list price per million tokens is an economic illusion**. Reasoning models exhibit up to **$25\times$ variance in token verbosity** on identical tasks:
+> **Status: alpha (v0.1.0).** The scoring and decision records work today. Bayesian cold-start routing, hard limits and drift monitoring are planned. See [What works today](#what-works-today).
 
-$$\text{CPSR}(m, x) = \frac{\mathbb{E}[C(m, x)]}{P(\text{Success} \mid x)}$$
+## Why not route on list price?
 
-| Strategy | Task Sufficiency | Avg. CPSR ($) | Cost Savings vs. Frontier | Failure Risk Handling |
-| :--- | :---: | :---: | :---: | :--- |
-| **AlwaysStrong** (Frontier Only) | $98.4\%$ | $\$18.42$ | Baseline ($0\%$) | Heavy expenditure |
-| **AlwaysCheap** (Commodity Only) | $41.2\%$ | $\$26.80$ | **$-45.5\%$ (Cost Inversion)** | Frequent retries inflate cost |
-| **AHP-SAW Baseline** | $89.6\%$ | $\$8.15$ | $+55.7\%$ | Linear unweighted |
-| **LLM-RouteCard (Ours)** | **$97.9\%$** | **$\$4.82$** | **$+73.8\%$** | **Bayesian LDP + Hard Overrides** |
-
----
-
-## 🏛️ Architecture: Dual-Regime Routing
-
-LLM-RouteCard bridges two decades of **banking credit-risk analytics** (Basel IRB and Low Default Portfolios / LDP) with multi-agent orchestration:
+A cheap model that often fails can cost more than an expensive one that succeeds. LLM-RouteCard compares models on estimated **cost per successful result (CPSR)**:
 
 ```
-[ Incoming Task / Agent Step ]
-             │
-             ▼
-┌─────────────────────────────────────────┐
-│   Deterministic Hard Override Gate      │ ──► [ Disqualified if SLA / Context fails ]
-│ (Context Max, SLA Latency, Whitelist)   │
-└─────────────────────────────────────────┘
-             │ Pass
-             ▼
-    Sample Density Check
-   ┌─────────┴─────────┐
-   │                   │
-N >= 30             N < 30
-   │                   │
-   ▼                   ▼
-┌─────────────────────┐  ┌───────────────────────────────────┐
-│ Regime 1: ESF       │  │ Regime 2: LDP-BF                  │
-│ Empirical MCDM      │  │ Bayesian Beta-Binomial Updating   │
-│ (AHP / SAW Weights) │  │ Pluto-Tasche Conservative Bounds  │
-└─────────────────────┘  └───────────────────────────────────┘
-             │                   │
-             └─────────┬─────────┘
-                       │
-                       ▼
-       [ Optimal Model Dispatched ]
-                       │
-                       ▼
-      [ Immutable Audit Snapshot Logged ]
+CPSR = expected cost of the call / probability of success
 ```
 
-1. **Empirical Scorecard Framework (ESF, $N \ge 30$)**: Multi-Criteria Decision Making (AHP/SAW) balancing Quality ($\text{Pass}@1$), Latency ($\text{TTFT}, \text{TBT}$), Cost Efficiency, and Context Headroom.
-2. **LDP-Based Bayesian Framework (LDP-BF, $N < 30$)**: Beta-Binomial conjugacy with conservative Pluto--Tasche upper-bound failure estimation:
-   $$q_{\text{upper}} = 1 - \delta^{\frac{1}{N + 1}}$$
-3. **Deterministic Overrides**: Immediate hard failure gates for context-window limits, SLA timeouts, and data residency.
-4. **Concept Drift Monitoring**: Closed-form Kullback-Leibler divergence $D_{\text{KL}}(P_t \parallel P_0) > \tau_{\text{drift}}$ across sliding windows to detect model decay.
+The success probability comes from the pass rates you supply for each model, so the estimate is only as good as those rates.
 
----
+## Installation
 
-## 🚀 Quickstart
-
-### 1. Installation
+The package is not on PyPI yet. Install it from source:
 
 ```bash
 git clone https://github.com/manoj6th-Sense/LLMROUTECARD.git
@@ -77,99 +31,142 @@ cd LLMROUTECARD
 pip install -e .
 ```
 
-### 2. Basic Python Usage
+## Quickstart
+
+The prices, latencies and pass rates below are made up. Replace them with your own measurements.
 
 ```python
 from scorecard import (
-    Scorecard, Model, TaskContext,
-    AgentRole, TaskPhase, OperationalDomain,
-    create_agentic_scorecard
+    AgentRole, Model, OperationalDomain, TaskContext, TaskPhase,
+    create_default_scorecard,
 )
 
-# 1. Define Model Pool with pricing and historical metrics
 models = [
     Model(
-        name="Frontier-Reasoner-70B",
+        name="large-model",
         input_price_per_1m=15.00,
         output_price_per_1m=30.00,
-        avg_ttft_ms=750,
-        avg_tbt_ms=12,
-        pass_at_1={"agentic_action": 0.94, "productivity": 0.85, "decision_support": 0.88},
-        max_context_tokens=200000
+        avg_ttft_ms=750,   # time to first token
+        avg_tbt_ms=12,     # time between tokens
+        pass_at_1={"agentic_action": 0.94, "productivity": 0.85},
     ),
     Model(
-        name="Lightweight-SLM-8B",
+        name="small-model",
         input_price_per_1m=0.30,
         output_price_per_1m=0.60,
         avg_ttft_ms=180,
         avg_tbt_ms=3,
-        pass_at_1={"agentic_action": 0.42, "productivity": 0.58, "decision_support": 0.50},
-        max_context_tokens=64000
-    )
+        pass_at_1={"agentic_action": 0.42, "productivity": 0.58},
+    ),
 ]
 
-# 2. Initialize Operational Domain Scorecard
-scorecard = create_agentic_scorecard(models)
+scorecard = create_default_scorecard(models)
 
-# 3. Create Task Context
-context = TaskContext(
-    task_id="TASK-VALIDATE-001",
-    prompt="Validate portfolio default rate bounds against Basel IRB compliance standards.",
+task = TaskContext(
+    task_id="TASK-001",
+    prompt="Validate the portfolio default rate against policy limits.",
     agent_role=AgentRole.VERIFIER,
     phase=TaskPhase.VALIDATION,
     vertical=OperationalDomain.AGENTIC_ACTION,
     predicted_input_tokens=4500,
-    predicted_output_tokens=1200
+    predicted_output_tokens=1200,
 )
 
-# 4. Route Task & Get Immutable Audit Snapshot
-chosen_model_name, snapshot = scorecard.route(context)
-print(f"Dispatched Model: {chosen_model_name}")
-print(f"Top Score: {snapshot.models_ranked[0][1]:.4f}")
-print(f"Override Triggered: {snapshot.override_triggered}")
+chosen, snapshot = scorecard.route(task)
+
+print(chosen)                      # large-model
+print(snapshot.weights_used)       # how quality, cost and latency were weighted
+print(snapshot.models_ranked)      # every model's score, by criterion
+print(snapshot.estimated_cpsr)     # estimated cost per successful result
+print(snapshot.override_triggered) # True if the decision needs a second look
 ```
 
----
+LLM-RouteCard returns the name of the chosen model. Your own code makes the call to the provider.
 
-## 📊 Runnable Examples & Evaluation
+## How it works
 
-Run the synthetic examples and interactive benchmarking suite:
+1. **Set the weights.** Quality, cost and latency weights are combined from templates for the agent's role, the task phase and the domain. Urgent tasks put more weight on latency. An emergency budget puts more weight on cost.
+2. **Score the models.** Each criterion is scaled from 0 to 1 across the candidate models, then combined into one score.
+3. **Pick the highest score.**
+4. **Flag uncertain decisions.** A decision is flagged when the top two models score within 0.05 of each other, when the prompt looks ambiguous, or when model outputs you supply disagree. The flag does not change which model is chosen, so your code decides what to do next, such as asking a person.
+5. **Record the decision.** Each `ScorecardSnapshot` holds the ranking, weights, flag and reason. Snapshots are kept in memory, so save them yourself if you need a lasting audit trail.
+
+## What works today
+
+| Capability | Status |
+| :--- | :--- |
+| Scoring on quality, cost and latency | Available |
+| Weights by role, phase, domain, urgency and budget | Available |
+| Decision snapshots with reasons | Available, in memory only |
+| Flags for uncertain decisions | Available, advisory only |
+| Beta-Binomial success estimates and a Pluto–Tasche-style upper failure bound | Available through `BayesianLDPTracker`, not yet used to rank models |
+| Bayesian routing for models with little history | Planned |
+| Hard limits on context window, latency and data residency | Planned |
+| Drift monitoring | Planned |
+| Tamper-evident, persistent audit log | Planned |
+| Live provider integrations | Planned; the current example is simulated |
+
+**Known limitations**
+
+- The upper failure bound uses the zero-failure formula. It does not yet account for recorded failures, so do not rely on it once a model has failed.
+- The `create_*_scorecard` functions currently route identically, because the weights set in their criteria are not applied. The domain you set in `TaskContext` does affect routing.
+
+## Benchmark
+
+`benchmarks/evaluation_protocol.py` compares the router with two simple strategies on synthetic tasks (5 runs of 1,000 tasks). It makes no model calls: pass rates, prices and latencies are assumed values.
+
+| Strategy | Tasks sent to a sufficient model | Cost per sufficient task | Average latency |
+| :--- | ---: | ---: | ---: |
+| LLM-RouteCard | 32.2% | $0.18 | 12.7 s |
+| Always the strongest model | 65.8% | $0.23 | 20.0 s |
+| Always the cheapest model | 0.0% | n/a | 9.9 s |
+
+A model counts as sufficient when its assumed pass rate for the task type is at least 80%.
+
+With the current weights, the router is cheaper per sufficient task and faster than always using the strongest model, but it sends about half as many tasks to a sufficient model. **If quality matters most, do not use the default weights without tuning them.** Testing on real model outputs is the next priority.
+
+To reproduce the table:
 
 ```bash
-# Run standalone synthetic examples
+pip install scipy
+python benchmarks/evaluation_protocol.py
+```
+
+## Examples and tests
+
+```bash
 python examples/01_quickstart_routing.py
 python examples/02_synthetic_multi_agent_pipeline.py
 python examples/03_bayesian_ldp_updating.py
-python examples/04_real_providers_dispatch.py
+python examples/04_real_providers_dispatch.py   # simulated dispatch, no API calls
 
-# Run interactive benchmark demo and test suite
-python benchmarks/demo.py
+pip install -e ".[dev]"
 pytest tests/
 ```
 
----
+## Roadmap
 
-## 📚 Complete Documentation Suite
+1. Use the Bayesian estimates when ranking models with little history
+2. Enforce hard limits before scoring
+3. Benchmark on real model outputs and publish the results
+4. Add working provider integrations
+5. Release on PyPI
 
-- 📖 **[Layman's Guide: How to Use Scorecard Router](docs/01_LAYMAN_GUIDE_HOW_TO_USE.md)**: Intuitive, analogy-driven beginner walkthrough with step-by-step copy-paste examples.
-- 📐 **[Expert Architectural Specification](docs/02_EXPERT_ARCHITECTURAL_SPECIFICATION.md)**: Rigorous mathematical derivations (AHP-SAW, Beta-Binomial conjugacy, Pluto–Tasche bound, Debreu–Glicksberg–Fan Nash equilibrium, and sublinear regret).
-- ❓ **[Comprehensive 30+ Question FAQ](docs/03_COMPREHENSIVE_FAQ.md)**: In-depth answers covering CPSR economics, multi-agent pipelines, Bayesian cold starts, safety overrides, and enterprise security.
+## Documentation
 
----
+- [Beginner's guide](docs/01_LAYMAN_GUIDE_HOW_TO_USE.md)
+- [Architecture specification](docs/02_EXPERT_ARCHITECTURAL_SPECIFICATION.md)
+- [FAQ](docs/03_COMPREHENSIVE_FAQ.md)
 
-## 📜 Academic Paper & Preprints
+These documents and the paper describe the full intended design, including parts that are not built yet. Where they differ from this README, the README describes the current code.
 
-The full theoretical paper with mathematical proofs, game-theoretic derivations, and empirical benchmark evaluations is available:
-- **Title**: *Scorecard-Driven Dynamic Model Routing in Multi-Agent Pipelines: A Bayesian Risk Analytics Framework for Cost-Aware LLM Orchestration*
-- **Author**: Manoj Nayak (`6th-Sense.in`)
-- **ORCID**: [0009-0008-5617-9755](https://orcid.org/0009-0008-5617-9755)
-- **SSRN Working Paper**: [papers.ssrn.com/sol3/papers.cfm?abstract_id=7345220](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7345220)
-- **Zenodo Preprint**: [doi.org/10.5281/zenodo.22080927](https://doi.org/10.5281/zenodo.22080927)
-- **PDF Download**: [Scorecard_Router_Paper.pdf](paper/Scorecard_Router_Paper.pdf) (14 pages, IEEE/arXiv layout)
-- **Email**: `manoj.nayak@6th-sense.in`
-- **LinkedIn**: [linkedin.com/in/manojnayak](https://www.linkedin.com/in/manojnayak/)
+## Paper
 
-### Citation
+*Scorecard-Driven Dynamic Model Routing in Multi-Agent Pipelines: A Bayesian Risk Analytics Framework for Cost-Aware LLM Orchestration*, Manoj Nayak, 2026.
+
+[SSRN](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7345220) · [Zenodo](https://doi.org/10.5281/zenodo.22080927) · [PDF](paper/Scorecard_Router_Paper.pdf)
+
+The results table in the paper is not reproduced by the benchmark in this repository.
 
 ```bibtex
 @article{nayak2026scorecard,
@@ -178,19 +175,18 @@ The full theoretical paper with mathematical proofs, game-theoretic derivations,
   journal={SSRN Electronic Journal},
   year={2026},
   doi={10.2139/ssrn.7345220},
-  note={Available at SSRN: https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7345220}
+  url={https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7345220}
 }
 ```
 
----
+## Contributing
 
-## 🤝 Contributing
+Contributions are welcome, and the roadmap is a good place to start. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and pull request guidelines.
 
-We welcome contributions from researchers and enterprise practitioners!
-Please check [CONTRIBUTING.md](CONTRIBUTING.md) for setup instructions, issue templates, and pull request guidelines.
+## Author
 
----
+Manoj Nayak, [6th Sense](https://6th-sense.in) · [ORCID](https://orcid.org/0009-0008-5617-9755) · [LinkedIn](https://www.linkedin.com/in/manojnayak/) · manoj.nayak@6th-sense.in
 
-## 📄 License
+## License
 
-This project is licensed under the **MIT License** — see [LICENSE](LICENSE) for details.
+[MIT](LICENSE)
